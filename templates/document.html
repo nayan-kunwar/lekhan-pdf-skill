@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title><!-- Document title --></title>
+  <style>
+    /* -------------------------------------------------------------------------
+       Lekhan document template
+       Copy this file, replace the placeholder copy, then print with:
+         python scripts/render_pdf.py path/to/your.html -o out.pdf --png-dir qa
+       The render script sets html[data-page-size] and injects an @page size rule.
+       ------------------------------------------------------------------------- */
+
+    :root {
+      --ink: #1c1917;
+      --muted: #57534e;
+      --faint: #a8a29e;
+      --line: #d6d3d1;
+      --paper: #f7f4ef;
+      --paper-strong: #ffffff;
+      --accent: #1d4a3a;
+      --accent-soft: #e4efe9;
+      --accent-ink: #14352a;
+      --callout-bg: #f3ead6;
+      --callout-ink: #5c4518;
+      --callout-bar: #b45309;
+      --font-sans: "Segoe UI", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Liberation Serif", Georgia, serif;
+      --font-mono: "Cascadia Mono", "Liberation Mono", Menlo, Consolas, monospace;
+      --page-count: 3;
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 10.5pt;
+      line-height: 1.5;
+    }
+
+    /* Explicit page boxes: one .page == one sheet of paper. */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      position: relative;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .page:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    html[data-page-size="Letter"] .page {
+      width: 8.5in;
+      height: 11in;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 650;
+      line-height: 1.2;
+      color: var(--ink);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h1 { font-size: 22pt; margin: 0 0 0.45em; letter-spacing: -0.02em; }
+    h2 { font-size: 13.5pt; margin: 0 0 0.55em; }
+    h3 { font-size: 11.5pt; margin: 0 0 0.4em; }
+
+    p { margin: 0 0 0.7em; }
+    p:last-child { margin-bottom: 0; }
+
+    a { color: var(--accent); }
+
+    /* ---- Cover ----------------------------------------------------------- */
+
+    .page.cover {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-rail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 10mm;
+      background: var(--accent);
+    }
+
+    .cover-body {
+      flex: 1;
+      padding: 28mm 22mm 18mm 28mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-kicker {
+      font-size: 9pt;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 18mm;
+    }
+
+    .cover h1 {
+      font-size: 34pt;
+      line-height: 1.08;
+      margin: 0 0 8mm;
+      max-width: 150mm;
+    }
+
+    .cover-dek {
+      font-size: 13pt;
+      line-height: 1.4;
+      color: var(--muted);
+      max-width: 145mm;
+      margin: 0 0 auto;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm 10mm;
+      border-top: 1px solid var(--line);
+      padding-top: 8mm;
+      margin-top: 16mm;
+      font-size: 9.5pt;
+    }
+
+    .cover-meta dt {
+      font-size: 8pt;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 0 0 1.5mm;
+    }
+
+    .cover-meta dd {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    /* ---- Interior pages -------------------------------------------------- */
+
+    .page-inner {
+      height: 100%;
+      padding: 14mm 16mm 18mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 5mm;
+      margin-bottom: 8mm;
+      font-size: 8pt;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .page-header .section-name {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .page-content {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .page-footer {
+      position: absolute;
+      left: 16mm;
+      right: 16mm;
+      bottom: 0;
+      height: 14mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      font-size: 8.5pt;
+      color: var(--muted);
+    }
+
+    .page.cover .page-footer {
+      left: 28mm;
+    }
+
+    .page-number {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- Content blocks -------------------------------------------------- */
+
+    .lead {
+      font-size: 12pt;
+      line-height: 1.45;
+      color: #292524;
+      margin-bottom: 8mm;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4mm;
+      margin: 0 0 8mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .metric {
+      background: var(--paper-strong);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--accent);
+      padding: 5mm 4.5mm 4.5mm;
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 20pt;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 0 0 2.5mm;
+      color: var(--accent-ink);
+    }
+
+    .metric-label {
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .callout {
+      background: var(--callout-bg);
+      color: var(--callout-ink);
+      border-left: 3px solid var(--callout-bar);
+      padding: 5mm 6mm;
+      margin: 0 0 7mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .callout strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 10.5pt;
+      color: var(--ink);
+      margin-bottom: 1.5mm;
+    }
+
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin: 0 0 7mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table.data th,
+    table.data td {
+      text-align: left;
+      padding: 3.2mm 3.5mm;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.data th {
+      font-size: 8pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--accent);
+    }
+
+    table.data td.num,
+    table.data th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data th:first-child,
+    table.data td:first-child {
+      white-space: nowrap;
+    }
+
+    .keep,
+    h2, h3,
+    .metrics,
+    .callout,
+    table.data,
+    figure {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    ul.plain {
+      margin: 0 0 7mm;
+      padding-left: 1.15em;
+    }
+
+    ul.plain li { margin: 0 0 2.5mm; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      margin: 0 0 7mm;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================== Cover ===================================== -->
+  <section class="page cover">
+    <div class="cover-rail" aria-hidden="true"></div>
+    <div class="cover-body">
+      <div class="cover-kicker">Organization name · Document type</div>
+      <h1>Document title goes here, on two lines if needed</h1>
+      <p class="cover-dek">
+        A short dek or subtitle that tells the reader what this document is
+        for, in one or two sentences. Replace this copy.
+      </p>
+      <dl class="cover-meta">
+        <div>
+          <dt>Date</dt>
+          <dd>1 January 2026</dd>
+        </div>
+        <div>
+          <dt>Prepared for</dt>
+          <dd>Audience or review name</dd>
+        </div>
+        <div>
+          <dt>Version</dt>
+          <dd>1.0</dd>
+        </div>
+        <div>
+          <dt>Owner</dt>
+          <dd>Name or team</dd>
+        </div>
+      </dl>
+    </div>
+    <footer class="page-footer">
+      <span>Organization name</span>
+      <span class="page-number"><span class="page-current">1</span> / <span class="page-total">3</span></span>
+    </footer>
+  </section>
+
+  <!-- ======================== Content =================================== -->
+  <section class="page">
+    <div class="page-inner">
+      <header class="page-header">
+        <span>Document title</span>
+        <span class="section-name">Section name</span>
+      </header>
+      <div class="page-content">
+        <h2>Section heading</h2>
+        <p class="lead">
+          Opening paragraph. Keep it to two or three sentences and use it to
+          frame the page. The metric grid below is a four-column layout;
+          drop to two columns on tight pages by editing the CSS.
+        </p>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-value">128</div>
+            <div class="metric-label">Metric label</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">4.2×</div>
+            <div class="metric-label">Metric label</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">18%</div>
+            <div class="metric-label">Metric label</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">9d</div>
+            <div class="metric-label">Metric label</div>
+          </div>
+        </div>
+
+        <aside class="callout">
+          <strong>Callout title</strong>
+          Use a callout for a warning, a decision, or a fact the reader
+          should not miss. Keep it short so the box never splits across pages.
+        </aside>
+
+        <h3>Supporting detail</h3>
+        <p>
+          Body copy sits at 10.5pt with comfortable leading. Prefer short
+          paragraphs. Headings, tables, metric grids, and callouts are set
+          to avoid breaking across a page boundary.
+        </p>
+      </div>
+    </div>
+    <footer class="page-footer">
+      <span>Document title</span>
+      <span class="page-number"><span class="page-current">2</span> / <span class="page-total">3</span></span>
+    </footer>
+  </section>
+
+  <!-- ======================== Table page ================================ -->
+  <section class="page">
+    <div class="page-inner">
+      <header class="page-header">
+        <span>Document title</span>
+        <span class="section-name">Appendix or table</span>
+      </header>
+      <div class="page-content">
+        <h2>Table heading</h2>
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Column</th>
+              <th class="num">Number</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Row label</td>
+              <td>Short description</td>
+              <td class="num">1,240</td>
+              <td>Open</td>
+            </tr>
+            <tr>
+              <td>Row label</td>
+              <td>Short description</td>
+              <td class="num">860</td>
+              <td>Done</td>
+            </tr>
+            <tr>
+              <td>Row label</td>
+              <td>Short description</td>
+              <td class="num">415</td>
+              <td>Watch</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Closing notes</h3>
+        <ul class="plain">
+          <li>Keep related rows in one table so they stay on a single page.</li>
+          <li>If a table is long, split it yourself across two <code>.page</code> sections, repeating the header row.</li>
+          <li>After rendering, inspect the page PNGs before you send the PDF.</li>
+        </ul>
+      </div>
+    </div>
+    <footer class="page-footer">
+      <span>Document title</span>
+      <span class="page-number"><span class="page-current">3</span> / <span class="page-total">3</span></span>
+    </footer>
+  </section>
+
+</body>
+</html>
