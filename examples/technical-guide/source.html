@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scaling Basics — A Practical Guide to System Design</title>
+<style>
+  :root {
+    --ink: #17202a; --muted: #55606e; --faint: #8a94a1; --line: #d9dee5;
+    --paper: #ffffff; --tint: #f3f6f9;
+    --accent: #1b5fa8; --accent-soft: #e3eefa; --accent-ink: #123f70;
+    --warn: #b45309; --warn-soft: #fdf0e0;
+    --code-bg: #101826; --code-ink: #e6edf5; --code-dim: #7f8ea3; --code-key: #8cc4ff; --code-str: #a5e3a1; --code-num: #ffcf8a;
+    --font-sans: "Segoe UI", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Liberation Serif", Georgia, serif;
+    --font-mono: "Cascadia Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--font-sans); font-size: 10pt; line-height: 1.5; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .inner { height: 100%; padding: 14mm 17mm 20mm; }
+  .head { display: flex; justify-content: space-between; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3.5mm; margin-bottom: 7mm; }
+  .head b { color: var(--accent); font-weight: 600; }
+  .foot { position: absolute; left: 17mm; right: 17mm; bottom: 0; height: 13mm; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-size: 8pt; color: var(--muted); }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; break-after: avoid; }
+  h1 { font-size: 30pt; letter-spacing: -.02em; }
+  h2 { font-size: 15pt; margin: 6mm 0 2.5mm; color: var(--accent-ink); }
+  h2 .n { font-family: var(--font-sans); font-size: 8.5pt; letter-spacing: .1em; color: var(--accent); margin-right: 2mm; vertical-align: 2pt; }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.6mm; }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--tint); padding: .05em .3em; border-radius: 3px; }
+  .title-block { border-left: 4px solid var(--accent); padding: 1mm 0 1mm 6mm; margin-bottom: 7mm; }
+  .kicker { font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 3mm; }
+  .dek { font-size: 11.5pt; color: var(--muted); margin: 3mm 0 0; max-width: 150mm; line-height: 1.45; }
+  .toc { background: var(--tint); border: 1px solid var(--line); padding: 5mm 6mm; margin: 0 0 6mm; break-inside: avoid; }
+  .toc h3 { margin: 0 0 2mm; font-family: var(--font-sans); font-size: 8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .toc ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 10mm; }
+  .toc li { display: flex; gap: 2mm; padding: 1.2mm 0; font-size: 9.5pt; break-inside: avoid; }
+  .toc li .dots { flex: 1; border-bottom: 1px dotted var(--faint); transform: translateY(-3px); }
+  .toc li span.p { color: var(--muted); font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 2mm 0 4mm; break-inside: avoid; }
+  th, td { text-align: left; padding: 2.2mm 3mm; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { background: var(--accent-soft); color: var(--accent-ink); font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--accent); }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  pre { margin: 2mm 0 4mm; background: var(--code-bg); color: var(--code-ink); font-family: var(--font-mono); font-size: 8pt; line-height: 1.5; padding: 4mm 5mm; border-radius: 3px; break-inside: avoid; white-space: pre; overflow: hidden; }
+  pre .c { color: var(--code-dim); } pre .k { color: var(--code-key); } pre .s { color: var(--code-str); } pre .n { color: var(--code-num); }
+  figure { margin: 2mm 0 4mm; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; background: var(--tint); border: 1px solid var(--line); }
+  figcaption { font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+  .note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 3.5mm 5mm; margin: 2mm 0 4mm; font-size: 9.5pt; color: #5c3a10; break-inside: avoid; }
+  .note b { color: var(--ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  ul.tight { margin: 0 0 3mm; padding-left: 4.5mm; } ul.tight li { margin-bottom: 1.2mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page"><div class="inner">
+  <div class="head"><span>Scaling Basics</span><b>Systems design series</b></div>
+  <div class="title-block">
+    <div class="kicker">Practical guide · Backend engineering</div>
+    <h1>Scaling Basics</h1>
+    <p class="dek">How a service grows from one server to many without falling over: the five levers, when to pull each, and what each one costs you.</p>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <h3>Contents</h3>
+    <ol>
+      <li><span>1 · Vertical vs horizontal scaling</span><i class="dots"></i><span class="p">1</span></li>
+      <li><span>2 · Load balancing</span><i class="dots"></i><span class="p">2</span></li>
+      <li><span>3 · Caching</span><i class="dots"></i><span class="p">3</span></li>
+      <li><span>4 · Sharding</span><i class="dots"></i><span class="p">3</span></li>
+      <li><span>5 · Replication</span><i class="dots"></i><span class="p">4</span></li>
+      <li><span>6 · Choosing a path</span><i class="dots"></i><span class="p">4</span></li>
+    </ol>
+  </nav>
+
+  <h2><span class="n">01</span>Vertical vs horizontal scaling</h2>
+  <p>A service is <em>scaled</em> when it can serve more work per second without its latency getting worse. There are only two directions: make one machine bigger (<b>vertical</b>), or add more machines (<b>horizontal</b>). Almost every other technique in this guide exists to make the second direction safe.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-label="Vertical scaling grows one box; horizontal scaling adds boxes">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#55606e"/></marker></defs>
+      <text x="20" y="26" font-size="13" font-weight="700" fill="#123f70" font-family="Liberation Sans, Arial, sans-serif">Vertical — scale up</text>
+      <rect x="30" y="120" width="60" height="50" rx="4" fill="#fff" stroke="#1b5fa8" stroke-width="2"/>
+      <text x="60" y="150" font-size="11" text-anchor="middle" fill="#17202a" font-family="Liberation Sans, Arial, sans-serif">2 vCPU</text>
+      <line x1="100" y1="145" x2="150" y2="145" stroke="#55606e" stroke-width="2" marker-end="url(#a1)"/>
+      <rect x="160" y="60" width="110" height="110" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="2"/>
+      <text x="215" y="112" font-size="12" text-anchor="middle" fill="#17202a" font-family="Liberation Sans, Arial, sans-serif">32 vCPU</text>
+      <text x="215" y="130" font-size="11" text-anchor="middle" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif">128 GB RAM</text>
+      <text x="30" y="198" font-size="10.5" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif">One bigger machine · simple · hard ceiling</text>
+      <line x1="320" y1="20" x2="320" y2="195" stroke="#d9dee5" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="350" y="26" font-size="13" font-weight="700" fill="#123f70" font-family="Liberation Sans, Arial, sans-serif">Horizontal — scale out</text>
+      <rect x="350" y="120" width="60" height="50" rx="4" fill="#fff" stroke="#1b5fa8" stroke-width="2"/>
+      <text x="380" y="150" font-size="11" text-anchor="middle" fill="#17202a" font-family="Liberation Sans, Arial, sans-serif">2 vCPU</text>
+      <line x1="420" y1="145" x2="450" y2="145" stroke="#55606e" stroke-width="2" marker-end="url(#a1)"/>
+      <g fill="#e3eefa" stroke="#1b5fa8" stroke-width="2">
+        <rect x="460" y="65" width="50" height="45" rx="4"/><rect x="520" y="65" width="50" height="45" rx="4"/><rect x="580" y="65" width="50" height="45" rx="4"/>
+        <rect x="460" y="120" width="50" height="45" rx="4"/><rect x="520" y="120" width="50" height="45" rx="4"/><rect x="580" y="120" width="50" height="45" rx="4"/>
+      </g>
+      <text x="350" y="198" font-size="10.5" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif">Many small machines · resilient · needs coordination</text>
+    </svg>
+    <figcaption>Figure 1. Scaling up versus scaling out.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th>Aspect</th><th>Vertical (scale up)</th><th>Horizontal (scale out)</th></tr></thead>
+    <tbody>
+      <tr><td>Complexity</td><td>Low: no code changes, one box to operate.</td><td>Higher: state, routing, and deploys must be rethought.</td></tr>
+      <tr><td>Ceiling</td><td>Largest machine you can rent.</td><td>Practically unbounded.</td></tr>
+      <tr><td>Failure</td><td>Single point of failure.</td><td>Losing one node costs a fraction of capacity.</td></tr>
+      <tr><td>Cost curve</td><td>Super-linear at the top end.</td><td>Roughly linear with commodity nodes.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Rule of thumb.</b> Scale up first while it is cheap and easy; design the application <i>stateless</i> from day one so scaling out stays possible later.</div>
+</div>
+<div class="foot"><span>Scaling Basics</span><span>1 / 4</span></div></section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page"><div class="inner">
+  <div class="head"><span>Scaling Basics</span><b>Load balancing</b></div>
+  <h2 style="margin-top:0"><span class="n">02</span>Load balancing</h2>
+  <p>A load balancer sits in front of a pool of identical servers and spreads incoming requests across them. It also removes unhealthy servers from rotation, which is how horizontal scaling gives you availability as well as capacity.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 230" style="max-height:62mm" role="img" aria-label="Clients connect to a load balancer which distributes to three app servers backed by one database">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#55606e"/></marker></defs>
+      <g font-family="Liberation Sans, Arial, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="20" y="85" width="90" height="50" rx="4" fill="#fff" stroke="#55606e" stroke-width="1.8"/><text x="65" y="115" fill="#17202a">Clients</text>
+        <rect x="190" y="75" width="110" height="70" rx="4" fill="#1b5fa8"/><text x="245" y="106" fill="#fff" font-weight="700">Load</text><text x="245" y="122" fill="#fff" font-weight="700">balancer</text>
+        <rect x="390" y="20" width="100" height="42" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="440" y="46" fill="#17202a">App server A</text>
+        <rect x="390" y="94" width="100" height="42" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="440" y="120" fill="#17202a">App server B</text>
+        <rect x="390" y="168" width="100" height="42" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="440" y="194" fill="#17202a">App server C</text>
+        <rect x="550" y="94" width="76" height="42" rx="4" fill="#fff" stroke="#55606e" stroke-width="1.8"/><text x="588" y="120" fill="#17202a">Database</text>
+      </g>
+      <g stroke="#55606e" stroke-width="1.8" fill="none" marker-end="url(#a2)">
+        <line x1="110" y1="110" x2="188" y2="110"/>
+        <line x1="300" y1="100" x2="388" y2="45"/><line x1="300" y1="110" x2="388" y2="115"/><line x1="300" y1="120" x2="388" y2="190"/>
+        <line x1="490" y1="45" x2="548" y2="105"/><line x1="490" y1="115" x2="548" y2="115"/><line x1="490" y1="190" x2="548" y2="125"/>
+      </g>
+      <text x="245" y="168" font-size="10.5" text-anchor="middle" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif">health checks · TLS</text>
+    </svg>
+    <figcaption>Figure 2. A load balancer fans requests out to a stateless pool.</figcaption>
+  </figure>
+
+  <h3>Common algorithms</h3>
+  <table>
+    <thead><tr><th>Algorithm</th><th>How it picks</th><th>Best when</th></tr></thead>
+    <tbody>
+      <tr><td>Round robin</td><td>Next server in order.</td><td>Requests are similar in cost.</td></tr>
+      <tr><td>Least connections</td><td>Server with fewest open connections.</td><td>Request durations vary widely.</td></tr>
+      <tr><td>IP / key hash</td><td>Hash of client IP or a key.</td><td>You need sticky routing.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Example: an Nginx upstream pool</h3>
+<pre><span class="c"># /etc/nginx/conf.d/app.conf</span>
+<span class="k">upstream</span> app_pool {
+    <span class="k">least_conn</span>;
+    <span class="k">server</span> 10.0.1.11:8080 <span class="k">weight</span>=<span class="n">3</span>;
+    <span class="k">server</span> 10.0.1.12:8080 <span class="k">weight</span>=<span class="n">3</span>;
+    <span class="k">server</span> 10.0.1.13:8080 <span class="k">backup</span>;
+}
+<span class="k">server</span> {
+    <span class="k">listen</span> <span class="n">80</span>;
+    <span class="k">location</span> / {
+        <span class="k">proxy_pass</span> http://app_pool;
+        <span class="k">proxy_next_upstream</span> error timeout http_502;
+    }
+}</pre>
+  <div class="note"><b>Stateless first.</b> If a server keeps session data in memory, the next request may land on a different server and lose it. Keep sessions in a shared store such as Redis, or in a signed cookie.</div>
+</div>
+<div class="foot"><span>Scaling Basics</span><span>2 / 4</span></div></section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="page"><div class="inner">
+  <div class="head"><span>Scaling Basics</span><b>Caching &amp; sharding</b></div>
+  <h2 style="margin-top:0"><span class="n">03</span>Caching</h2>
+  <p>A cache keeps the answer to an expensive question close to where it is asked. The most common pattern is <b>cache-aside</b>: the application checks the cache first, falls back to the database on a miss, and stores the result with a time-to-live (TTL).</p>
+
+<pre><span class="k">def</span> get_user(user_id):
+    key = <span class="s">f"user:{user_id}"</span>
+    cached = redis.get(key)
+    <span class="k">if</span> cached:                          <span class="c"># hit: ~0.5 ms</span>
+        <span class="k">return</span> json.loads(cached)
+    row = db.query(<span class="s">"SELECT * FROM users WHERE id = %s"</span>, user_id)  <span class="c"># miss: ~12 ms</span>
+    redis.setex(key, <span class="n">300</span>, json.dumps(row))   <span class="c"># TTL 5 minutes</span>
+    <span class="k">return</span> row</pre>
+
+  <div class="two">
+    <div>
+      <h3>Where to cache</h3>
+      <ul class="tight"><li><b>Browser / CDN</b> for static assets and public pages.</li><li><b>Application memory</b> for tiny, hot, rarely changing values.</li><li><b>Shared store</b> (Redis, Memcached) for data shared by many servers.</li></ul>
+    </div>
+    <div>
+      <h3>The hard part</h3>
+      <ul class="tight"><li><b>Invalidation:</b> delete or update the key on every write.</li><li><b>Stampedes:</b> many misses at once; add jitter to TTLs.</li><li><b>Staleness:</b> decide how old is acceptable.</li></ul>
+    </div>
+  </div>
+
+  <h2><span class="n">04</span>Sharding</h2>
+  <p>When one database can no longer hold the data or absorb the writes, split it. <b>Sharding</b> partitions rows across several databases using a <i>shard key</i>; each shard owns a slice and handles its own reads and writes.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 190" role="img" aria-label="A router maps user id ranges to three shards">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#55606e"/></marker></defs>
+      <g font-family="Liberation Sans, Arial, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="20" y="70" width="120" height="50" rx="4" fill="#1b5fa8"/><text x="80" y="92" fill="#fff" font-weight="700">Shard router</text><text x="80" y="108" fill="#dbe9f8" font-size="10.5">hash(user_id) mod 3</text>
+        <rect x="260" y="14" width="150" height="46" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="335" y="34" fill="#17202a" font-weight="700">Shard 0</text><text x="335" y="50" fill="#55606e" font-size="10.5">users where hash mod 3 = 0</text>
+        <rect x="260" y="72" width="150" height="46" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="335" y="92" fill="#17202a" font-weight="700">Shard 1</text><text x="335" y="108" fill="#55606e" font-size="10.5">users where hash mod 3 = 1</text>
+        <rect x="260" y="130" width="150" height="46" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="335" y="150" fill="#17202a" font-weight="700">Shard 2</text><text x="335" y="166" fill="#55606e" font-size="10.5">users where hash mod 3 = 2</text>
+      </g>
+      <g stroke="#55606e" stroke-width="1.8" marker-end="url(#a3)"><line x1="140" y1="85" x2="258" y2="40"/><line x1="140" y1="95" x2="258" y2="95"/><line x1="140" y1="105" x2="258" y2="152"/></g>
+      <text x="450" y="78" font-size="11" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif">Each shard is a full database</text>
+      <text x="450" y="96" font-size="11" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif">with its own storage and writes.</text>
+      <text x="450" y="124" font-size="11" fill="#b45309" font-family="Liberation Sans, Arial, sans-serif">Cross-shard joins are expensive.</text>
+    </svg>
+    <figcaption>Figure 3. Hash-based sharding by <code>user_id</code>.</figcaption>
+  </figure>
+  <div class="note"><b>Pick the key carefully.</b> A key that groups hot users together creates a hot shard, and changing it later means moving data. Prefer high-cardinality keys that match your most common query.</div>
+</div>
+<div class="foot"><span>Scaling Basics</span><span>3 / 4</span></div></section>
+
+<!-- ================= PAGE 4 ================= -->
+<section class="page"><div class="inner">
+  <div class="head"><span>Scaling Basics</span><b>Replication &amp; summary</b></div>
+  <h2 style="margin-top:0"><span class="n">05</span>Replication</h2>
+  <p>Replication keeps copies of the same data on several nodes. It improves <b>availability</b> (a copy can take over) and <b>read throughput</b> (reads spread across copies), but it does not increase write capacity; that is what sharding is for.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 170" role="img" aria-label="One primary replicates to two read replicas">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#55606e"/></marker></defs>
+      <g font-family="Liberation Sans, Arial, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="30" y="20" width="110" height="46" rx="4" fill="#fff" stroke="#55606e" stroke-width="1.8"/><text x="85" y="48" fill="#17202a">App (writes)</text>
+        <rect x="30" y="104" width="110" height="46" rx="4" fill="#fff" stroke="#55606e" stroke-width="1.8"/><text x="85" y="132" fill="#17202a">App (reads)</text>
+        <rect x="260" y="20" width="120" height="46" rx="4" fill="#1b5fa8"/><text x="320" y="40" fill="#fff" font-weight="700">Primary</text><text x="320" y="55" fill="#dbe9f8" font-size="10.5">accepts writes</text>
+        <rect x="260" y="104" width="120" height="46" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="320" y="124" fill="#17202a" font-weight="700">Replica 1</text><text x="320" y="139" fill="#55606e" font-size="10.5">read-only</text>
+        <rect x="480" y="104" width="120" height="46" rx="4" fill="#e3eefa" stroke="#1b5fa8" stroke-width="1.8"/><text x="540" y="124" fill="#17202a" font-weight="700">Replica 2</text><text x="540" y="139" fill="#55606e" font-size="10.5">read-only</text>
+      </g>
+      <g stroke="#55606e" stroke-width="1.8" marker-end="url(#a4)"><line x1="140" y1="43" x2="258" y2="43"/><line x1="140" y1="127" x2="258" y2="127"/><line x1="320" y1="66" x2="320" y2="102" stroke-dasharray="5 4"/><line x1="360" y1="66" x2="500" y2="102" stroke-dasharray="5 4"/></g>
+      <text x="560" y="45" font-size="10.5" fill="#55606e" font-family="Liberation Sans, Arial, sans-serif" text-anchor="middle">async log shipping</text>
+    </svg>
+    <figcaption>Figure 4. Primary–replica replication; dashed lines are asynchronous.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th>Mode</th><th>Write latency</th><th>Risk</th></tr></thead>
+    <tbody>
+      <tr><td>Asynchronous</td><td>Lowest: primary does not wait.</td><td>Replica lag; recent writes can be lost on failover.</td></tr>
+      <tr><td>Synchronous</td><td>Higher: waits for a replica to acknowledge.</td><td>A slow replica slows every write.</td></tr>
+      <tr><td>Semi-synchronous</td><td>Waits for one of several replicas.</td><td>Balanced; most common in production.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">06</span>Choosing a path</h2>
+  <table>
+    <thead><tr><th>Symptom</th><th>First move</th><th>Then</th></tr></thead>
+    <tbody>
+      <tr><td>CPU-bound app servers</td><td>Add servers behind a load balancer.</td><td>Make the app stateless.</td></tr>
+      <tr><td>Slow repeat reads</td><td>Add a cache with TTLs.</td><td>Tune invalidation.</td></tr>
+      <tr><td>Read-heavy database</td><td>Add read replicas.</td><td>Route reads in the app.</td></tr>
+      <tr><td>Write-bound database</td><td>Scale up, then shard.</td><td>Choose the shard key early.</td></tr>
+      <tr><td>Single point of failure</td><td>Replicate and automate failover.</td><td>Practice failing over.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Measure before you scale.</b> Find the real bottleneck with metrics (CPU, p95 latency, cache hit rate, replica lag) before adding complexity. Each technique above trades simplicity for capacity.</div>
+</div>
+<div class="foot"><span>Scaling Basics</span><span>4 / 4</span></div></section>
+
+</body>
+</html>

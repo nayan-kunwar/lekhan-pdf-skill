@@ -36,6 +36,39 @@ python -m playwright install chromium
 back to `pdftoppm` from Poppler (`poppler-utils` on most Linux distributions,
 or the Poppler package on Windows).
 
+## Gallery
+
+Six samples, each rendered by `scripts/render_pdf.py`. Every folder under `examples/` holds the
+`source.html` (or `source.md`), the finished PDF, and a `preview.png` of page 1. All people,
+companies, and numbers in the samples are fictional.
+
+| | | |
+| :---: | :---: | :---: |
+| [<img src="examples/technical-guide/preview.png" width="250" alt="Technical guide preview">](examples/technical-guide/technical-guide.pdf) | [<img src="examples/resume/preview.png" width="250" alt="Résumé preview">](examples/resume/resume.pdf) | [<img src="examples/data-report/preview.png" width="250" alt="Data report preview">](examples/data-report/data-report.pdf) |
+| **[Technical guide](examples/technical-guide/technical-guide.pdf)** · 4 pages | **[Résumé](examples/resume/resume.pdf)** · 1 page | **[Data report](examples/data-report/data-report.pdf)** · 5 pages |
+| [<img src="examples/flyer/preview.png" width="250" alt="Flyer preview">](examples/flyer/flyer.pdf) | [<img src="examples/certificate/preview.png" width="250" alt="Certificate preview">](examples/certificate/certificate.pdf) | [<img src="examples/markdown-notes/preview.png" width="250" alt="Markdown notes preview">](examples/markdown-notes/markdown-notes.pdf) |
+| **[Flyer](examples/flyer/flyer.pdf)** · 1 page | **[Certificate](examples/certificate/certificate.pdf)** · 1 page, landscape | **[Markdown notes](examples/markdown-notes/markdown-notes.pdf)** · 2 pages |
+
+| Sample | What it demonstrates | Source |
+| --- | --- | --- |
+| Technical guide | Multi-page explainer with a contents block, inline SVG diagrams, syntax-coloured code blocks, comparison tables, and callouts, laid out on explicit `.page` boxes. | [`source.html`](examples/technical-guide/source.html) |
+| Résumé | A dense one-page, two-column layout with a sidebar, skill bars, and chips. | [`source.html`](examples/resume/source.html) |
+| Data report | Full-bleed cover on a named `@page`, KPI cards, inline SVG bar and line charts, running page numbers from `@page` margin boxes, and a long table whose header repeats on every page. | [`source.html`](examples/data-report/source.html) |
+| Flyer | A full-bleed poster with bold type, colour, and decorative SVG; every page edge is painted. | [`source.html`](examples/flyer/source.html) |
+| Certificate | A4 landscape through `@page { size: A4 landscape; }`, a decorative border, and signature lines. | [`source.html`](examples/certificate/source.html) |
+| Markdown notes | The quick path: plain Markdown in, a styled PDF out, with tables, task lists, and code. | [`source.md`](examples/markdown-notes/source.md) |
+
+Regenerate any of them from the repository root:
+
+```bash
+python scripts/render_pdf.py examples/technical-guide/source.html -o examples/technical-guide/technical-guide.pdf --expect-pages 4
+python scripts/render_pdf.py examples/resume/source.html          -o examples/resume/resume.pdf                   --expect-pages 1
+python scripts/render_pdf.py examples/data-report/source.html     -o examples/data-report/data-report.pdf         --expect-pages 5
+python scripts/render_pdf.py examples/flyer/source.html           -o examples/flyer/flyer.pdf                     --expect-pages 1
+python scripts/render_pdf.py examples/certificate/source.html     -o examples/certificate/certificate.pdf         --expect-pages 1
+python scripts/render_pdf.py examples/markdown-notes/source.md    -o examples/markdown-notes/markdown-notes.pdf   --expect-pages 2
+```
+
 ## Install the skill
 
 Copy the repository into the skills folder of the agent you use. The folder
@@ -95,8 +128,8 @@ Copy-Item -Recurse .\lekhan-pdf-skill $env:USERPROFILE\.codex\skills\lekhan
 Copy-Item -Recurse .\lekhan-pdf-skill $env:USERPROFILE\.config\opencode\skills\lekhan
 Copy-Item -Recurse .\lekhan-pdf-skill $env:USERPROFILE\.claude\skills\lekhan
 
-# Render the sample
-python scripts\render_pdf.py examples\sample.html -o examples\sample.pdf --png-dir examples --expect-pages 3
+# Render a sample
+python scripts\render_pdf.py examples\technical-guide\source.html -o guide.pdf --png-dir qa --expect-pages 4
 ```
 
 OpenCode on Windows also accepts:
@@ -108,7 +141,7 @@ Copy-Item -Recurse .\lekhan-pdf-skill $env:USERPROFILE\.config\opencode\skills\l
 ## Usage
 
 ```bash
-python scripts/render_pdf.py examples/sample.html -o examples/sample.pdf --png-dir examples --expect-pages 3
+python scripts/render_pdf.py examples/technical-guide/source.html -o guide.pdf --png-dir qa --expect-pages 4
 ```
 
 Markdown input (flowing layout, not fixed `.page` boxes):
@@ -128,13 +161,25 @@ Useful flags:
 | Flag | What it does |
 | --- | --- |
 | `-o` / `--output` | Output PDF path (required) |
-| `--page-size A4` or `Letter` | Paper size (default A4) |
+| `--page-size A4` or `Letter` | Paper size. Omit it to use the document's own `@page` size (A4 if it declares none). |
+| `--landscape` | Print in landscape. A document can also declare `@page { size: A4 landscape; }` itself, as the certificate does. |
 | `--png-dir DIR` | Write one PNG per PDF page into `DIR` |
 | `--expect-pages N` | Exit with status 1 if the page count is not `N` |
 | `--scale` | Chromium print scale (default `1.0`) |
 
-The script prints the page count and file size, and writes warnings to stderr
-when a `.page` box overflows or a font or image fails to load.
+The script prints the page count, paper size, and file size, and writes warnings to
+stderr when a `.page` box overflows, content runs into a `.page-footer` or `.foot`
+band, or a font or image fails to load. Decorative art that should bleed off the
+page can be marked `aria-hidden="true"` and is skipped by those checks.
+
+Notes on paper size and orientation:
+
+- Documents built from fixed-size `.page` boxes (the flyer, certificate, and template)
+  already carry their own dimensions. Pass `--page-size` or `--landscape` only when the
+  CSS is written to follow it, as `templates/document.html` is through
+  `html[data-page-size]` and `html[data-orientation]`.
+- Flowing documents (Markdown, the data report) use `@page` margins, so they adapt to
+  `--page-size Letter` and `--landscape` without changes.
 
 ## How an agent should use this
 

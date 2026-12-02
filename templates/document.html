@@ -72,6 +72,16 @@
       height: 11in;
     }
 
+    /* Used with: render_pdf.py --landscape (or @page { size: A4 landscape; }) */
+    html[data-orientation="landscape"] .page {
+      width: 297mm;
+      height: 210mm;
+    }
+    html[data-orientation="landscape"][data-page-size="Letter"] .page {
+      width: 11in;
+      height: 8.5in;
+    }
+
     h1, h2, h3, h4 {
       font-family: var(--font-display);
       font-weight: 650;

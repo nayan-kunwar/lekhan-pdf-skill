@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import re
 import sys
 from pathlib import Path
 
@@ -35,11 +36,11 @@ STYLES = """
 @page {
   size: A4;
   margin: 18mm 16mm 20mm 16mm;
-}
-
-html[data-page-size="Letter"] @page {
-  size: Letter;
-  margin: 0.7in 0.65in 0.8in 0.65in;
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8.5pt "Segoe UI", "Liberation Sans", Arial, sans-serif;
+    color: #57534e;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -145,9 +146,23 @@ hr {
   margin: 1.4em 0;
 }
 
-.running-title {
-  display: none;
+/* Keep an intro line with the code block or table it introduces. */
+p:has(+ pre), p:has(+ table) {
+  break-after: avoid;
+  page-break-after: avoid;
 }
+
+li.task { list-style: none; margin-left: -1.25em; }
+li.task .box {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border: 1.4px solid var(--accent);
+  border-radius: 2px;
+  margin-right: 0.55em;
+  vertical-align: -0.05em;
+}
+li.task.done .box { background: var(--accent); }
 """.strip()
 
 
@@ -159,11 +174,18 @@ def render_markdown(text: str) -> str:
             "The 'markdown' package is required. Install it with: pip install markdown"
         ) from exc
 
-    return markdown.markdown(
+    html_body = markdown.markdown(
         text,
-        extensions=["tables", "fenced_code", "toc", "sane_lists", "smarty", "codehilite"],
-        extension_configs={"codehilite": {"guess_lang": False, "noclasses": True}},
+        extensions=["tables", "fenced_code", "toc", "sane_lists", "smarty"],
     )
+    # GitHub-style task lists: "- [ ] item" / "- [x] item" become check boxes.
+    html_body = re.sub(
+        r"<li>\[ \]\s*", '<li class="task"><span class="box"></span>', html_body
+    )
+    html_body = re.sub(
+        r"<li>\[[xX]\]\s*", '<li class="task done"><span class="box"></span>', html_body
+    )
+    return html_body
 
 
 def wrap_document(title: str, body: str) -> str:

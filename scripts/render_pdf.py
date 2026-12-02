@@ -38,8 +38,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--page-size",
         choices=["A4", "Letter"],
-        default="A4",
-        help="Target paper size (default: A4). Injected as html[data-page-size].",
+        default=None,
+        help="Paper size. When omitted, the document's own @page size is used "
+        "(A4 if it declares none). When given, it overrides the document.",
+    )
+    parser.add_argument(
+        "--landscape",
+        action="store_true",
+        help="Print in landscape. Overrides the document's @page orientation and "
+        "sets html[data-orientation=landscape] for your CSS. A document can also "
+        "declare landscape itself with `@page { size: A4 landscape; }`.",
     )
     parser.add_argument(
         "--png-dir",
@@ -202,6 +210,8 @@ OVERFLOW_JS = r"""
     const box = page.getBoundingClientRect();
     let overflowCount = 0;
     for (const el of page.querySelectorAll("*")) {
+      // Decorative art marked aria-hidden="true" may bleed off the page on purpose.
+      if (el.closest('[aria-hidden="true"]')) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue;
       if (
@@ -222,6 +232,27 @@ OVERFLOW_JS = r"""
     if (overflowCount > 3) {
       warnings.push(`${label} has ${overflowCount - 3} more overflowing elements.`);
     }
+
+    // Content running into the footer band (footer itself is positioned inside the page).
+    const footer = page.querySelector(".page-footer, .foot, footer");
+    if (footer) {
+      const f = footer.getBoundingClientRect();
+      let collisions = 0;
+      for (const el of page.querySelectorAll("*")) {
+        if (footer.contains(el) || el.contains(footer)) continue;
+        if (el.closest('[aria-hidden="true"]')) continue;
+        // Skip structural wrappers that legitimately span the whole sheet.
+        if (el.parentElement === page || el.matches(".inner, .page-inner, .page-content")) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (r.bottom > f.top + 1 && r.top < f.bottom && r.right > f.left && r.left < f.right) {
+          collisions += 1;
+        }
+      }
+      if (collisions) {
+        warnings.push(`${label} content collides with the footer (${collisions} element(s)); shorten the page or split it.`);
+      }
+    }
   });
 
   return warnings;
@@ -230,13 +261,19 @@ OVERFLOW_JS = r"""
 
 
 PREPARE_JS = r"""
-(pageSize) => {
+({ pageSize, landscape, override }) => {
   document.documentElement.setAttribute("data-page-size", pageSize);
-  // Prefer an injected @page rule over CSS nesting so paper size is reliable.
-  const style = document.createElement("style");
-  style.setAttribute("data-lekhan", "page-size");
-  style.textContent = `@page { size: ${pageSize}; margin: 0; }`;
-  document.head.appendChild(style);
+  document.documentElement.setAttribute(
+    "data-orientation", landscape ? "landscape" : "portrait"
+  );
+  if (override) {
+    // Only the paper size is injected, so margins from the document's own
+    // @page rule are kept. A later @page rule wins over an earlier one.
+    const style = document.createElement("style");
+    style.setAttribute("data-lekhan", "page-size");
+    style.textContent = `@page { size: ${pageSize}${landscape ? " landscape" : ""}; }`;
+    document.head.appendChild(style);
+  }
   const pages = document.querySelectorAll(".page");
   const total = pages.length;
   if (total) {
@@ -258,7 +295,8 @@ PREPARE_JS = r"""
 def render_html_to_pdf(
     html_path: Path,
     pdf_path: Path,
-    page_size: str,
+    page_size: str | None,
+    landscape: bool,
     scale: float,
     timeout: int,
 ) -> list[str]:
@@ -287,15 +325,22 @@ def render_html_to_pdf(
         )
         page.goto(html_path.resolve().as_uri(), wait_until="networkidle", timeout=timeout)
         page.wait_for_function("document.fonts ? document.fonts.ready.then(() => true) : true")
-        page.evaluate(PREPARE_JS, page_size)
+        override = page_size is not None or landscape
+        paper = page_size or "A4"
+        page.evaluate(
+            PREPARE_JS,
+            {"pageSize": paper, "landscape": landscape, "override": override},
+        )
         warnings.extend(page.evaluate(OVERFLOW_JS))
+        # prefer_css_page_size lets the document's @page size and margins win.
+        # Margins are left to CSS (@page margin); the default is none.
         page.pdf(
             path=str(pdf_path),
-            format=page_size,
+            format=paper,
+            landscape=landscape,
             print_background=True,
             prefer_css_page_size=True,
             scale=scale,
-            margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
         )
         browser.close()
 
@@ -394,6 +439,7 @@ def main() -> int:
             html_path,
             output,
             page_size=args.page_size,
+            landscape=args.landscape,
             scale=args.scale,
             timeout=args.timeout,
         )
@@ -406,7 +452,11 @@ def main() -> int:
     print(f"Wrote {output}")
     print(f"Pages: {pages}")
     print(f"Size:  {format_size(size)} ({size} bytes)")
-    print(f"Paper: {args.page_size}")
+    from pypdf import PdfReader
+
+    box = PdfReader(str(output)).pages[0].mediabox
+    w_mm, h_mm = float(box.width) * 25.4 / 72, float(box.height) * 25.4 / 72
+    print(f"Paper: {w_mm:.0f} x {h_mm:.0f} mm ({'landscape' if w_mm > h_mm else 'portrait'})")
 
     if args.png_dir:
         prefix = args.png_prefix or output.stem

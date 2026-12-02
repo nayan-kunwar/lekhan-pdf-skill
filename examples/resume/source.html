@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aarav Mehta — Backend Engineer (sample résumé)</title>
+<style>
+  :root {
+    --ink: #1d2433; --muted: #596273; --line: #dfe3ea; --paper: #ffffff;
+    --side: #1f3a4d; --side-ink: #eaf1f6; --side-dim: #aac0cf; --accent: #0f7a8a; --accent-soft: #e3f3f5;
+    --font-sans: "Segoe UI", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Liberation Serif", Georgia, serif;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-family: var(--font-sans); font-size: 9.8pt; line-height: 1.45; }
+  .page { width: 210mm; height: 297mm; display: grid; grid-template-columns: 64mm 1fr; overflow: hidden; }
+  aside { background: var(--side); color: var(--side-ink); padding: 16mm 7mm 12mm 9mm; }
+  main { padding: 16mm 12mm 12mm 11mm; }
+  .avatar { width: 24mm; height: 24mm; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--font-display); font-size: 20pt; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 7mm; }
+  aside h2 { font-size: 7.5pt; letter-spacing: .18em; text-transform: uppercase; color: var(--side-dim); border-bottom: 1px solid #3b5a70; padding-bottom: 1.6mm; margin: 6.5mm 0 3mm; font-weight: 600; }
+  aside h2:first-of-type { margin-top: 0; }
+  aside p, aside li { color: var(--side-ink); font-size: 9.2pt; }
+  aside ul { list-style: none; margin: 0; padding: 0; } aside li { margin-bottom: 1.6mm; }
+  aside .k { display: block; color: var(--side-dim); font-size: 7.5pt; letter-spacing: .06em; }
+  .skill { margin-bottom: 2.6mm; } .skill span { display: flex; justify-content: space-between; font-size: 8.6pt; margin-bottom: 1mm; }
+  .bar { height: 3px; background: #35536a; border-radius: 2px; } .bar i { display: block; height: 100%; background: #5fd0dc; border-radius: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; } .chips span { border: 1px solid #4a6a80; border-radius: 10px; padding: .4mm 2.4mm; font-size: 8pt; }
+  h1 { font-family: var(--font-display); font-size: 27pt; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+  .role { color: var(--accent); font-size: 11.5pt; font-weight: 600; margin: 1.5mm 0 4mm; }
+  .summary { color: #333c4e; border-left: 3px solid var(--accent); padding-left: 4mm; margin: 0 0 3mm; font-size: 9.4pt; }
+  main h2 { font-size: 8pt; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin: 5.5mm 0 2.5mm; display: flex; align-items: center; gap: 3mm; font-weight: 700; }
+  main h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .job { margin-bottom: 5.2mm; break-inside: avoid; }
+  .job-h { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+  .job-h b { font-size: 10pt; } .job-h .when { font-size: 8.3pt; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .org { color: var(--muted); font-size: 8.8pt; margin-bottom: 1.4mm; }
+  .job ul { margin: 0; padding-left: 4mm; } .job li { margin-bottom: 1mm; }
+  .proj { display: grid; grid-template-columns: 1fr; gap: 2.4mm; }
+  .proj div { background: var(--accent-soft); padding: 2.4mm 3.2mm; border-radius: 3px; break-inside: avoid; }
+  .proj b { font-size: 9pt; } .proj span { color: var(--muted); font-size: 8.4pt; display: block; }
+</style>
+</head>
+<body>
+<section class="page">
+  <aside>
+    <div class="avatar">AM</div>
+    <h2>Contact</h2>
+    <ul>
+      <li><span class="k">Email</span>aarav.mehta@example.com</li>
+      <li><span class="k">Phone</span>+91 90000 00000</li>
+      <li><span class="k">Location</span>Pune, India</li>
+      <li><span class="k">Web</span>github.com/example-aarav</li>
+    </ul>
+    <h2>Core skills</h2>
+    <div class="skill"><span>Go</span><div class="bar"><i style="width:92%"></i></div></div>
+    <div class="skill"><span>PostgreSQL</span><div class="bar"><i style="width:88%"></i></div></div>
+    <div class="skill"><span>Distributed systems</span><div class="bar"><i style="width:80%"></i></div></div>
+    <div class="skill"><span>Kubernetes</span><div class="bar"><i style="width:72%"></i></div></div>
+    <div class="skill"><span>Python</span><div class="bar"><i style="width:70%"></i></div></div>
+    <h2>Tooling</h2>
+    <div class="chips"><span>gRPC</span><span>Kafka</span><span>Redis</span><span>Terraform</span><span>Docker</span><span>Prometheus</span><span>GitHub Actions</span></div>
+    <h2>Education</h2>
+    <p><b>B.Tech, Computer Engineering</b><br>Sample Institute of Technology<br><span style="color:var(--side-dim)">2014 – 2018</span></p>
+    <h2>Languages</h2>
+    <ul><li>English — fluent</li><li>Hindi — native</li><li>Marathi — conversational</li></ul>
+  </aside>
+
+  <main>
+    <h1>Aarav Mehta</h1>
+    <div class="role">Backend Engineer</div>
+    <p class="summary">Backend engineer with 7 years of experience building high-throughput APIs and data pipelines. Focused on reliability, clear service boundaries, and measurable performance wins. This résumé is a fictional sample.</p>
+
+    <h2>Experience</h2>
+    <div class="job">
+      <div class="job-h"><b>Senior Backend Engineer</b><span class="when">2022 – Present</span></div>
+      <div class="org">Orbitly Payments (fictional) · Pune</div>
+      <ul>
+        <li>Led the move of the ledger service from a monolith to three Go services, cutting p99 latency from 480 ms to 120 ms.</li>
+        <li>Designed idempotent payment retries with Kafka, removing duplicate charges across 2.1M monthly transactions.</li>
+        <li>Introduced SLOs and error budgets; on-call pages fell by 45% in two quarters.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="job-h"><b>Backend Engineer</b><span class="when">2019 – 2022</span></div>
+      <div class="org">Kestrel Logistics (fictional) · Mumbai</div>
+      <ul>
+        <li>Built the route-planning API serving 800 requests per second with Redis caching and read replicas.</li>
+        <li>Migrated 1.4 TB of shipment data to partitioned PostgreSQL tables with zero downtime.</li>
+        <li>Mentored four junior engineers and ran the weekly design-review session.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="job-h"><b>Software Engineer</b><span class="when">2018 – 2019</span></div>
+      <div class="org">Brightleaf Software (fictional) · Pune</div>
+      <ul>
+        <li>Developed REST endpoints and background workers in Python for an inventory platform.</li>
+        <li>Raised test coverage from 38% to 82% and set up CI on every pull request.</li>
+      </ul>
+    </div>
+
+    <h2>Selected projects</h2>
+    <div class="proj">
+      <div><b>rate-gate</b> — open-source rate limiter<span>Token-bucket middleware for Go HTTP servers with Redis-backed counters; 1.2k stars.</span></div>
+      <div><b>queue-lens</b> — consumer-lag dashboard<span>Prometheus exporter and Grafana board that shows Kafka lag per consumer group.</span></div>
+    </div>
+
+    <h2>Highlights</h2>
+    <div class="job" style="margin-bottom:0">
+      <ul>
+        <li>Speaker at a regional backend meetup on idempotency and safe retries (2024).</li>
+        <li>Wrote the internal “Postgres query review” checklist now used by five teams.</li>
+        <li>Zero customer-facing data-loss incidents across all owned services since 2019.</li>
+      </ul>
+    </div>
+
+    <h2>Certifications</h2>
+    <p style="margin:0">Certified Kubernetes Application Developer (sample) · PostgreSQL Performance Workshop (sample)</p>
+  </main>
+</section>
+</body>
+</html>

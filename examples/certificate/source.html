@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Certificate of Completion — sample</title>
+<style>
+  :root {
+    --paper:#fdfaf2; --ink:#2a2118; --muted:#6d5f4d; --gold:#a8791f; --gold-2:#d4a94a; --navy:#1b2a4a;
+    --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Liberation Serif",Georgia,serif;
+    --font-sans:"Segoe UI","Liberation Sans","Helvetica Neue",Arial,sans-serif;
+  }
+  /* The document declares its own orientation. `--landscape` on render_pdf.py does the same from the CLI. */
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--paper); }
+  .page { width:297mm; height:210mm; position:relative; overflow:hidden; background:var(--paper); color:var(--ink); }
+  .border { position:absolute; inset:0; width:100%; height:100%; }
+  .content { position:absolute; inset:19mm 24mm; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .seal { width:22mm; height:22mm; margin-top:2mm; }
+  .kicker { font-family:var(--font-sans); letter-spacing:.34em; text-transform:uppercase; font-size:9.5pt; color:var(--gold); margin-top:4mm; font-weight:600; }
+  h1 { font-family:var(--font-display); font-weight:700; font-size:40pt; margin:3mm 0 0; letter-spacing:.02em; color:var(--navy); }
+  .rule { width:60mm; height:1.5px; background:linear-gradient(90deg,transparent,var(--gold-2),transparent); margin:5mm 0 5mm; }
+  .lead { font-family:var(--font-display); font-style:italic; font-size:13pt; color:var(--muted); }
+  .name { font-family:var(--font-display); font-size:44pt; color:var(--ink); margin:3mm 0 1mm; font-weight:400; letter-spacing:.01em; border-bottom:1px solid var(--gold-2); padding:0 14mm 1mm; }
+  .body { font-family:var(--font-sans); font-size:12pt; line-height:1.65; max-width:195mm; margin-top:7mm; color:#3b3126; }
+  .body b { font-family:var(--font-display); font-size:14pt; color:var(--navy); }
+  .sigs { margin-top:auto; width:100%; display:grid; grid-template-columns:1fr 38mm 1fr; align-items:end; gap:10mm; padding:0 12mm; }
+  .sig { text-align:center; }
+  .sig .line { border-bottom:1px solid var(--ink); height:12mm; display:flex; align-items:flex-end; justify-content:center; font-family:"Brush Script MT","Lucida Handwriting","URW Chancery L","Z003",cursive; font-style:italic; font-size:20pt; color:var(--navy); padding-bottom:1mm; }
+  .sig .who { font-family:var(--font-sans); font-size:10pt; font-weight:700; margin-top:2mm; }
+  .sig .role { font-family:var(--font-sans); font-size:8.5pt; color:var(--muted); letter-spacing:.06em; }
+  .medal { text-align:center; font-family:var(--font-sans); font-size:8pt; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; }
+  .medal b { display:block; color:var(--ink); font-size:9.5pt; letter-spacing:.04em; text-transform:none; margin-top:1mm; }
+  .id { position:absolute; bottom:11mm; left:0; right:0; text-align:center; font-family:var(--font-sans); font-size:7.5pt; color:var(--muted); letter-spacing:.12em; }
+</style>
+</head>
+<body>
+<section class="page">
+  <svg class="border" viewBox="0 0 297 210" aria-hidden="true">
+    <rect x="7" y="7" width="283" height="196" fill="none" stroke="#1b2a4a" stroke-width="2.4"/>
+    <rect x="11" y="11" width="275" height="188" fill="none" stroke="#a8791f" stroke-width=".6"/>
+    <rect x="14.5" y="14.5" width="268" height="181" fill="none" stroke="#d4a94a" stroke-width="1.1" stroke-dasharray="1.2 1.8"/>
+    <g fill="none" stroke="#a8791f" stroke-width="1.1">
+      <path d="M18 34 V18 H34 M18 22 H30 M22 18 V30"/><path d="M279 34 V18 H263 M279 22 H267 M275 18 V30"/>
+      <path d="M18 176 V192 H34 M18 188 H30 M22 192 V180"/><path d="M279 176 V192 H263 M279 188 H267 M275 192 V180"/>
+    </g>
+    <g fill="#d4a94a"><circle cx="18" cy="18" r="1.6"/><circle cx="279" cy="18" r="1.6"/><circle cx="18" cy="192" r="1.6"/><circle cx="279" cy="192" r="1.6"/></g>
+  </svg>
+  <div class="content">
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+      <g transform="translate(50 50)">
+        <g fill="#d4a94a"><polygon points="0,-48 6,-36 18,-44 18,-30 31,-34 27,-21 41,-18 33,-8 46,0 33,8 41,18 27,21 31,34 18,30 18,44 6,36 0,48 -6,36 -18,44 -18,30 -31,34 -27,21 -41,18 -33,8 -46,0 -33,-8 -41,-18 -27,-21 -31,-34 -18,-30 -18,-44 -6,-36"/></g>
+        <circle r="30" fill="#1b2a4a"/><circle r="26" fill="none" stroke="#fdfaf2" stroke-width="1.2"/>
+        <path d="M-12 2 l8 9 l16 -18" fill="none" stroke="#fdfaf2" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <div class="kicker">Open Source Skills Academy (fictional)</div>
+    <h1>Certificate of Completion</h1>
+    <div class="rule"></div>
+    <div class="lead">This is proudly presented to</div>
+    <div class="name">Ishita Rawat</div>
+    <p class="body">for successfully completing the <b>Backend Engineering Foundations</b> programme, including 40 hours of instruction in API design, relational databases, caching, and deployment, and for delivering a working capstone project.</p>
+
+    <div class="sigs">
+      <div class="sig"><div class="line">Meera Kapoor</div><div class="who">Meera Kapoor</div><div class="role">PROGRAMME DIRECTOR</div></div>
+      <div class="medal">Awarded on<b>12 December 2026</b><br>No. OSA-2026-0417</div>
+      <div class="sig"><div class="line">Rohan Verma</div><div class="who">Rohan Verma</div><div class="role">LEAD INSTRUCTOR</div></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

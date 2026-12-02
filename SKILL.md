@@ -82,10 +82,27 @@ Look at each page PNG, not only the terminal output:
   footer text, and callout copy. Metrics and table headers stay legible when
   the PDF is printed in grayscale.
 
+## Examples to copy from
+
+Finished, rendered samples live in `examples/`. Open the closest one and reuse its structure:
+
+- `examples/technical-guide/`: multi-page explainer with inline SVG diagrams, code blocks, and tables.
+- `examples/resume/`: dense one-page, two-column layout.
+- `examples/data-report/`: cover on a named `@page`, KPI cards, SVG charts, running page numbers, and a long table with a repeating header (`thead { display: table-header-group; }`).
+- `examples/flyer/`: full-bleed poster.
+- `examples/certificate/`: A4 landscape with `@page { size: A4 landscape; }`.
+- `examples/markdown-notes/`: the quick Markdown path.
+
+Choose fixed `.page` boxes for designed layouts, and `@page` margins with normal flow for
+long, flowing content. Mark purely decorative SVG with `aria-hidden="true"` so the overflow
+checks ignore it.
+
 ## Script notes
 
 - `scripts/render_pdf.py` accepts `.html` or `.md`. Markdown is converted
   first, then printed.
+- `--page-size A4|Letter` overrides the document's paper size; without it the document's own
+  `@page` size wins. `--landscape` prints in landscape.
 - `--png-dir` writes `<stem>-page-1.png`, `<stem>-page-2.png`, and so on.
   PNGs are produced with pypdfium2, or with `pdftoppm` if pypdfium2 is missing.
 - Dependencies: `pip install playwright pypdf pypdfium2 markdown pillow`, then
