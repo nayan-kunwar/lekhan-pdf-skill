@@ -5,7 +5,7 @@ description: >
   document and printing it with headless Chromium. Use when the user asks to
   make a PDF, export as PDF, design a one-pager, produce a report PDF, turn
   notes into a printable brief, or generate a paginated handout. Also use for
-  invoices, résumés, proposals, and other designed multi-page documents that
+  résumés, proposals, and other designed multi-page documents that
   need predictable page breaks.
 ---
 
