@@ -11,6 +11,40 @@ Designed documents (a one-pager, a report, a proposal) start from
 and notes can be passed in as Markdown; the script wraps them and lets
 Chromium paginate.
 
+## Quick start
+
+[![First page of Lekhan’s four-page technical guide](examples/technical-guide/preview.png)](examples/technical-guide/technical-guide.pdf)
+
+[Open the sample PDF](examples/technical-guide/technical-guide.pdf)
+
+### Install in your agent
+
+```bash
+npx skills add nayan-kunwar/lekhan-pdf-skill --skill lekhan
+```
+
+Choose OpenCode, Codex, or Claude Code when prompted. This installs the skill, not its renderer dependencies. Before generating PDFs, follow the [requirements](#requirements) in the environment where your agent runs.
+
+### Render the demo without an agent
+
+With Git and Python 3.10+ installed, clone the repo and create a virtual environment:
+
+```sh
+git clone https://github.com/nayan-kunwar/lekhan-pdf-skill.git
+cd lekhan-pdf-skill
+python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Then run:
+
+```sh
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python scripts/render_pdf.py examples/technical-guide/source.html -o guide.pdf --png-dir qa --expect-pages 4
+```
+
+Open `guide.pdf` for the result, or check `qa/` for four PNGs, one per page. `--expect-pages 4` makes the command fail if the PDF has a different page count.
+
 ## Requirements
 
 Python 3.10+ and Chromium via Playwright:
